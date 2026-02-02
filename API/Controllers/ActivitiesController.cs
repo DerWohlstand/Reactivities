@@ -14,6 +14,7 @@ public class ActivitiesController: BaseApiController
     [HttpGet]
     public async Task<ActionResult<List<Activity>>> GetActivities()
     {
+        Console.WriteLine("GetActivities API HIT");
         return await Mediator.Send(new GetActivityList.Query());
     }
     [HttpGet("{id}")]
@@ -27,12 +28,14 @@ public class ActivitiesController: BaseApiController
     {
         return await Mediator.Send(new CreateActivity.Command{Activity=activity});
     }
-    [HttpPut]
-    public async Task<ActionResult> EditActivity(Activity activity)
+    [HttpPut("{id}")]
+    public async Task<ActionResult> EditActivity(string id, Activity activity)
     {
-         await Mediator.Send(new EditActivity.Command{Activity=activity});
-        return NoContent();
+        if (id != activity.Id) return BadRequest();
+        await Mediator.Send(new EditActivity.Command { Activity = activity });
+        return Ok(activity);
     }
+
     [HttpDelete("{id}")]
     public async Task<ActionResult> DeleteActivity(string id)
     {
